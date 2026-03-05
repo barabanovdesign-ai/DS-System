@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2017",
+    "lib": ["ES2017"],
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "types": ["@figma/plugin-typings"]
+  },
+  "include": ["src/code.ts"]
+}

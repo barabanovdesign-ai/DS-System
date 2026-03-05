@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<title>DS System</title>
+<style>
+:root { color-scheme: light; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing:-0.01em; background:#fff; color:#0b1f33; }
+body{margin:0;padding:14px 14px 18px;}
+.title{font-size:22px;font-weight:600;margin:0;}
+.hint{margin:10px 0 0;font-size:14px;color:#60708a;}
+.tabs{margin-top:16px;display:flex;gap:8px;}
+.tab{padding:8px 12px;border-radius:10px;border:1px solid #e5e7eb;background:#f8fafc;color:#0f172a;font-weight:500;cursor:pointer;}
+.tab--active{border-color:#111827;background:#111827;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,0.08);} 
+.panel{margin-top:12px;padding:10px;border:1px dashed #d1d5db;border-radius:10px;background:#f9fafb;color:#374151;font-size:14px;}
+.block{margin-top:14px;padding:12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.04);} 
+.block__title{margin:0 0 10px;font-weight:600;font-size:16px;color:#0f172a;}
+.section{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+.label{font-weight:500;font-size:14px;color:#111827;margin:0;}
+.select{display:none;}
+.dropdown{position:relative;width:100%;}
+.dropdown__button{width:100%;padding:10px 42px 10px 12px;border-radius:10px;border:1px solid #d1d5db;background:#fff;font-size:14px;color:#0f172a;text-align:left;box-shadow:0 6px 14px rgba(0,0,0,0.04);cursor:pointer;position:relative;}
+.dropdown__button::after{content:"";position:absolute;right:14px;top:50%;width:12px;height:8px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 2l5 5 5-5' stroke='%23111827' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center;}
+.dropdown__menu{position:absolute;z-index:10;margin-top:6px;width:100%;background:#fff;border:1px solid #d1d5db;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,0.1);max-height:260px;overflow-y:auto;padding:8px 0;display:none;}
+.dropdown--open .dropdown__menu{display:block;}
+.dropdown__group{padding:6px 12px 4px;font-size:12px;font-weight:700;color:#6b7280;}
+.dropdown__item{padding:10px 12px;font-size:14px;color:#0f172a;display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.dropdown__item:hover{background:#f3f4f6;}
+.dropdown__item--active{background:#e5ecff;}
+.dropdown__item--custom{border-top:1px solid #e5e7eb;margin-top:4px;}
+.star{color:#f59e0b;font-weight:800;}
+.helper{margin:0;font-size:12px;color:#6b7280;}
+.custom-input{margin-top:8px;padding:12px;border:1px dashed #d1d5db;border-radius:12px;background:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);} 
+.custom-input label{font-size:13px;color:#111827;font-weight:600;display:block;margin-bottom:6px;}
+.custom-input select{width:100%;}
+.subtabs{margin-top:10px;display:inline-flex;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;}
+.subtab{padding:8px 12px;border:none;background:#fff;color:#0f172a;font-weight:600;cursor:pointer;}
+.subtab + .subtab{border-left:1px solid #e5e7eb;}
+.subtab--active{background:#111827;color:#fff;}
+.rows{margin-top:10px;display:flex;flex-direction:column;gap:0;}
+.rows__header{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:24px 64px 1fr 80px 80px 24px 24px;gap:4px;align-items:center;padding:6px 10px;background:linear-gradient(#fff,#fff);font-size:11px;font-weight:700;color:#6b7280;}
+.row{display:grid;grid-template-columns:24px 64px 1fr 80px 80px 24px 24px;gap:4px;align-items:center;padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;background:#f8fafc;margin-bottom:8px;box-sizing:border-box;position:relative;}
+.row--selected{border-color:#c7d2fe;background:#eef2ff;}
+.row__label{grid-column:1/-1;font-weight:600;font-size:14px;color:#0f172a;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.row__title{display:inline-flex;align-items:center;gap:8px;}
+.drag-handle{width:24px;height:24px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:grab;}
+.drag-handle svg{width:16px;height:16px;stroke:#6b7280;}
+.checkbox{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;}
+.row__select{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.checkbox__box{width:16px;height:16px;border:1.5px solid #cbd5e1;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;transition:border-color .12s ease, background .12s ease;position:relative;background:#fff;box-sizing:border-box;}
+.checkbox__box::after{content:"";position:absolute;inset:3px;background:url("data:image/svg+xml,%3Csvg width='10' height='8' viewBox='0 0 10 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 4l2.5 2.5L9 1' stroke='%23ffffff' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;opacity:0;transition:opacity .12s ease;}
+.row__select:checked + .checkbox__box{border-color:#111827;background:#111827;}
+.row__select:checked + .checkbox__box::after{opacity:1;}
+.checkbox__box:hover{border-color:#111827;}
+.input-number,.select-size{padding:6px 8px;border-radius:8px;border:1px solid #d1d5db;background:#fff;font-size:13px;color:#0f172a;box-shadow:0 4px 10px rgba(0,0,0,0.03);} 
+.select-size{padding-right:32px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 2l5 5 5-5' stroke='%23111827' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;}
+.input-number:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed;box-shadow:none;border-color:#e5e7eb;}
+.lock-btn,.row__delete,.add-btn,.preview-btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.lock-btn{width:26px;height:26px;padding:0;border:none;background:transparent;}
+.lock-btn svg{width:18px;height:18px;stroke:#6b7280;}
+.lock-btn--active svg{stroke:#111827;}
+.preview-btn{height:26px;padding:0 8px;border-radius:8px;border:1px solid #d1d5db;background:transparent;gap:6px;font-size:12px;font-weight:600;color:#111827;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;min-width:78px;}
+.preview-btn svg{width:16px;height:16px;stroke:#6b7280;flex-shrink:0;}
+.preview-btn span{white-space:nowrap;flex-shrink:0;}
+.preview-btn--active{background:#eef2ff;border-color:#c7d2fe;}
+.preview-btn--active svg{stroke:#111827;}
+.row__delete{width:26px;height:26px;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+.row__delete svg{width:18px;height:18px;stroke:#6b7280;}
+.row__delete:hover svg{stroke:#ef4444;}
+.row__preview{grid-column:1/-1;margin-top:6px;padding:10px 12px;border:1px dashed #d1d5db;border-radius:8px;background:#fff;color:#0f172a;font-size:15px;line-height:1.4;letter-spacing:0;max-height:3.2em;overflow:hidden;}
+.rows__actions{display:block;margin:6px 0 4px;}
+.bulk-delete{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #fca5a5;background:#fff5f5;color:#b91c1c;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.add-btn{margin-top:10px;padding:10px 14px;gap:8px;border:1px dashed #d1d5db;border-radius:10px;font-weight:600;background:#fff;color:#111827;width:100%;}
+.export{margin-top:16px;padding:12px 14px;border-radius:12px;border:1px solid #111827;background:#111827;color:#fff;font-weight:700;font-size:14px;cursor:pointer;width:100%;}
+*{scrollbar-width:thin;scrollbar-color:#c5cbd5 transparent;}
+*::-webkit-scrollbar{width:8px;height:8px;} *::-webkit-scrollbar-track{background:transparent;} *::-webkit-scrollbar-thumb{background:#c5cbd5;border-radius:999px;border:2px solid transparent;background-clip:padding-box;} *::-webkit-scrollbar-thumb:hover{background:#9aa4b5;border:2px solid transparent;} *::-webkit-scrollbar-button{display:none;}
+</style>
+</head>
+<body>
+<h1 class="title">DS System</h1>
+<p class="hint">Функционал будет добавлен позже.</p>
+<div class="tabs"><button class="tab tab--active" type="button">Typography</button><button class="tab" type="button">Colors</button><button class="tab" type="button">Radius</button></div>
+<div class="panel">
+  <p class="helper">Выберите шрифты для заголовков и текста. Список — Google Fonts с поддержкой кириллицы.</p>
+  <div class="block">
+    <p class="block__title">Шрифты</p>
+    <div class="section">
+      <p class="label">Шрифт заголовков</p>
+      <select class="select" id="heading-select"></select>
+      <div class="dropdown" data-target="heading-select"></div>
+      <p class="helper">Используется для всех уровней заголовков и акцентных текстов.</p>
+      <div class="custom-input" id="heading-custom" style="display:none">
+        <label for="heading-local">Выберите установленный шрифт</label>
+        <select id="heading-local" class="select-size"></select>
+      </div>
+    </div>
+    <div class="section">
+      <p class="label">Шрифт текста</p>
+      <select class="select" id="body-select"></select>
+      <div class="dropdown" data-target="body-select"></div>
+      <p class="helper">Используется для основного текста, описаний и подписи элементов.</p>
+      <div class="custom-input" id="body-custom" style="display:none">
+        <label for="body-local">Выберите установленный шрифт</label>
+        <select id="body-local" class="select-size"></select>
+      </div>
+    </div>
+  </div>
+  <div class="block">
+    <p class="block__title">Размеры и начертания</p>
+    <div class="subtabs" id="size-tabs"><button class="subtab subtab--active" data-target="heading-size-block" type="button">Заголовки</button><button class="subtab" data-target="body-size-block" type="button">Текст</button></div>
+    <div id="heading-size-block">
+      <div class="rows">
+        <div class="rows__header"><span></span><span>Size (px)</span><span>Weight</span><span>Line %</span><span>Space %</span><span></span><span></span></div>
+        <div id="heading-rows"></div>
+        <div class="rows__actions"><button class="bulk-delete" data-type="heading" type="button">${deleteIconSmall}<span>Удалить выбранные</span></button></div>
+      </div>
+      <button class="add-btn" data-type="heading" type="button">+ Добавить размер заголовка</button>
+      <p class="helper" style="margin-top:16px;">Укажите размер (px), начертание, line-height (%) и spacing (%) для H1–H6.</p>
+    </div>
+    <div id="body-size-block" style="display:none">
+      <div class="rows">
+        <div class="rows__header"><span></span><span>Size (px)</span><span>Weight</span><span>Line %</span><span>Space %</span><span></span><span></span></div>
+        <div id="body-rows"></div>
+        <div class="rows__actions"><button class="bulk-delete" data-type="body" type="button">${deleteIconSmall}<span>Удалить выбранные</span></button></div>
+      </div>
+      <button class="add-btn" data-type="body" type="button">+ Добавить размер текста</button>
+      <p class="helper" style="margin-top:16px;">Задайте размеры и начертания для основных текстовых стилей.</p>
+    </div>
+  </div>
+  <button class="export" id="export-btn" type="button">Экспортировать в Variables</button>
+</div>
+<script>
+const headingSelect=document.getElementById("heading-select");
+const bodySelect=document.getElementById("body-select");
+const headingCustom=document.getElementById("heading-custom");
+const bodyCustom=document.getElementById("body-custom");
+const exportBtn=document.getElementById("export-btn");
+const sizeTabs=document.getElementById("size-tabs");
+const headingSizeBlock=document.getElementById("heading-size-block");
+const bodySizeBlock=document.getElementById("body-size-block");
+const headingRows=document.getElementById("heading-rows");
+const bodyRows=document.getElementById("body-rows");
+const fontGroups=[{label:"Свой",items:[{value:"custom",label:"— Свой шрифт —",custom:true}]},{label:"Популярные",items:[{value:"inter",label:"Inter",star:true},{value:"manrope",label:"Manrope",star:true},{value:"montserrat",label:"Montserrat",star:true},{value:"roboto",label:"Roboto",star:true},{value:"open-sans",label:"Open Sans",star:true}]},{label:"Другие",items:[{value:"pt-sans",label:"PT Sans"},{value:"pt-serif",label:"PT Serif"},{value:"fira-sans",label:"Fira Sans"},{value:"ibm-plex-sans",label:"IBM Plex Sans"},{value:"ubuntu",label:"Ubuntu"},{value:"source-sans-3",label:"Source Sans 3"},{value:"noto-sans",label:"Noto Sans"}]}];
+function fillNativeSelect(sel){sel.innerHTML="";fontGroups.forEach(g=>{const og=document.createElement("optgroup");og.label=g.label;g.items.forEach(it=>{const o=document.createElement("option");o.value=it.custom?`${sel.id}-custom`:it.value;o.textContent=it.star?`${it.label} ★`:it.label;og.appendChild(o);});sel.appendChild(og);});if(sel.options.length>0)sel.selectedIndex=0;}
+function buildDropdown(wrap,sel){const btn=document.createElement("button");btn.type="button";btn.className="dropdown__button";btn.textContent=sel.options[0]?.textContent||"Выберите шрифт";wrap.appendChild(btn);const menu=document.createElement("div");menu.className="dropdown__menu";fontGroups.forEach(g=>{const t=document.createElement("div");t.className="dropdown__group";t.textContent=g.label;menu.appendChild(t);g.items.forEach(it=>{const opt=document.createElement("div");opt.className="dropdown__item";if(it.custom)opt.classList.add("dropdown__item--custom");opt.dataset.value=it.custom?`${sel.id}-custom`:it.value;const lab=document.createElement("span");lab.textContent=it.label;opt.appendChild(lab);if(it.star){const s=document.createElement("span");s.className="star";s.textContent="★";opt.appendChild(s);}opt.addEventListener("click",()=>{sel.value=opt.dataset.value;btn.textContent=it.label+(it.star?" ★":"");wrap.classList.remove("dropdown--open");const isH=sel.id==="heading-select";const box=isH?headingCustom:bodyCustom;box.style.display=opt.dataset.value.includes("custom")?"block":"none";wrap.querySelectorAll(".dropdown__item").forEach(el=>el.classList.toggle("dropdown__item--active",el===opt));});menu.appendChild(opt);});});wrap.appendChild(menu);btn.addEventListener("click",()=>{const open=wrap.classList.toggle("dropdown--open");if(open){const close=e=>{if(!wrap.contains(e.target)){wrap.classList.remove("dropdown--open");document.removeEventListener("click",close);}};setTimeout(()=>document.addEventListener("click",close),0);}});}
+fillNativeSelect(headingSelect);fillNativeSelect(bodySelect);document.querySelectorAll(".dropdown").forEach(w=>{const id=w.getAttribute("data-target");const sel=document.getElementById(id);if(sel)buildDropdown(w,sel);});
+function getSelectedLabel(sel){const raw=sel?.selectedOptions?.[0]?.textContent||"";return raw.replace(/★/g,"").trim();}
+function isCustomSelected(sel){return (sel?.value||"").includes("-custom")||getSelectedLabel(sel)==="— Свой шрифт —";}
+function setDropdownValue(id,value){const sel=document.getElementById(id);const wrap=document.querySelector(`.dropdown[data-target="${id}"]`);if(!sel||!wrap)return;let opt=Array.from(sel.options).find(o=>o.textContent?.replace(/★/g,"").trim()===value);if(!opt){opt=document.createElement("option");opt.value=value;opt.textContent=value;sel.appendChild(opt);}sel.value=opt.value;const btn=wrap.querySelector(".dropdown__button");if(btn)btn.textContent=opt.textContent;wrap.querySelectorAll(".dropdown__item").forEach(el=>{el.classList.toggle("dropdown__item--active",el.dataset.value===opt.value||el.textContent.trim()===opt.textContent?.trim());});const box=id==="heading-select"?headingCustom:bodyCustom;box.style.display=opt.dataset?.value?.includes?.("custom")?"block":"none";}
+function fillCustomFontSelect(sel,fonts,current){sel.innerHTML="";fonts.forEach(f=>{const o=document.createElement("option");o.value=f;o.textContent=f;if(f===current)o.selected=true;sel.appendChild(o);});if(!sel.value&&fonts.length)sel.value=fonts[0];}
+sizeTabs?.addEventListener("click",e=>{const btn=e.target.closest(".subtab");if(!btn)return;sizeTabs.querySelectorAll(".subtab").forEach(t=>t.classList.remove("subtab--active"));btn.classList.add("subtab--active");const t=btn.getAttribute("data-target");headingSizeBlock.style.display=t==="heading-size-block"?"block":"none";bodySizeBlock.style.display=t==="body-size-block"?"block":"none";});
+let headingCounter=6,bodyCounter=5;const defaultHeadingData=[{name:"H1",size:32,weight:600,lineHeight:120,spacing:-1,selected:false,previewOpen:false},{name:"H2",size:28,weight:600,lineHeight:125,spacing:-0.8,selected:false,previewOpen:false},{name:"H3",size:24,weight:500,lineHeight:130,spacing:-0.5,selected:false,previewOpen:false},{name:"H4",size:20,weight:500,lineHeight:135,spacing:0,selected:false,previewOpen:false},{name:"H5",size:18,weight:500,lineHeight:140,spacing:0,selected:false,previewOpen:false},{name:"H6",size:16,weight:500,lineHeight:145,spacing:0,selected:false,previewOpen:false}];
+const defaultBodyData=[{name:"Body L",size:16,weight:400,lineHeight:150,spacing:0,selected:false,previewOpen:false},{name:"Body M",size:14,weight:400,lineHeight:150,spacing:0,selected:false,previewOpen:false},{name:"Body S",size:13,weight:400,lineHeight:150,spacing:0,selected:false,previewOpen:false},{name:"Caption",size:12,weight:400,lineHeight:145,spacing:0,selected:false,previewOpen:false},{name:"Caption XS",size:11,weight:400,lineHeight:145,spacing:0,selected:false,previewOpen:false}];
+let headingData=[...defaultHeadingData];let bodyData=[...defaultBodyData];
+function lockIcon(open=false){return open?'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5V7.5a3 3 0 00-6 0M6.75 10.5h10.5a.75.75 0 01.75.75V15a2.25 2.25 0 01-2.25 2.25H8.25A2.25 2.25 0 016 15v-3.75a.75.75 0 01.75-.75z" /></svg>' : '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 10.5V7.5a4.5 4.5 0 119 0V10.5M6.75 10.5h10.5a.75.75 0 01.75.75V15a2.25 2.25 0 01-2.25 2.25H8.25A2.25 2.25 0 016 15v-3.75a.75.75 0 01.75-.75z" /></svg>';}
+const deleteIcon='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.7" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 4.5h5M6 7h12m-1 0-.75 10.2a2 2 0 01-1.99 1.8H8.74a2 2 0 01-1.99-1.8L6 7m4 0v10m4-10v10" /></svg>';
+const deleteIconSmall='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke-width="1.7" stroke="currentColor" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" d="M8 4.5h4M5 7h10m-1 0-.6 8.5a1.7 1.7 0 0 1-1.68 1.5H7.28A1.7 1.7 0 0 1 5.6 15.5L5 7m3 0v8m4-8v8" /></svg>';
+const dragIcon='<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75h6M9 12h6M9 17.25h6" /></svg>';
+function eyeIcon(open=false){return open?'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.25-6 9.75-6 9.75 6 9.75 6-3.25 6-9.75 6S2.25 12 2.25 12z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75A2.25 2.25 0 1 1 9.75 12 2.25 2.25 0 0 1 12 9.75z"/></svg>':'<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.451 10.451 0 0 0 2.25 12S5.5 18 12 18c1.168 0 2.272-.182 3.289-.517M6.228 6.228A10.44 10.44 0 0 1 12 6c6.5 0 9.75 6 9.75 6a10.574 10.574 0 0 1-2.061 2.726M6.228 6.228 3 3m3.228 3.228 3.084 3.084m5.46 5.46L21 21m-3.228-3.228-3.084-3.084" /></svg>';}
+const previewLabel = open => `${eyeIcon(open)}<span>Превью</span>`;
+function renderRows(container,data,prefix){container.innerHTML="";data.forEach((item,index)=>{const row=document.createElement("div");row.className="row";row.dataset.type=prefix;row.dataset.index=String(index);row.innerHTML=`<span class="row__label"><label class="checkbox"><input class="row__select" type="checkbox" data-type="${prefix}" data-index="${index}" ${item.selected?"checked":""} aria-label="Выбрать строку" /><span class="checkbox__box"></span></label>${item.name}</span><div class="drag-handle" draggable="true" title="Перетащите, чтобы поменять порядок">${dragIcon}</div><input class="input-number" type="number" min="8" max="96" step="1" value="${item.size}" data-type="${prefix}" data-index="${index}" data-field="size" /><select class="select-size" data-type="${prefix}" data-index="${index}" data-field="weight"><option value="300"${item.weight===300?" selected":""}>Light · 300</option><option value="400"${item.weight===400?" selected":""}>Regular · 400</option><option value="500"${item.weight===500?" selected":""}>Medium · 500</option><option value="600"${item.weight===600?" selected":""}>SemiBold · 600</option><option value="700"${item.weight===700?" selected":""}>Bold · 700</option></select><input class="input-number" type="number" step="1" value="${item.lineHeight}" data-type="${prefix}" data-index="${index}" data-field="lineHeight" disabled /><input class="input-number" type="number" step="0.1" value="${item.spacing}" data-type="${prefix}" data-index="${index}" data-field="spacing" disabled /><button class="preview-btn ${item.previewOpen?"preview-btn--active":""}" data-type="${prefix}" data-index="${index}" title="Предпросмотр">${eyeIcon(item.previewOpen)}</button><button class="lock-btn" data-type="${prefix}" data-index="${index}" data-field="lock" title="Разблокировать/заблокировать">${lockIcon(false)}</button><button class="row__delete" data-type="${prefix}" data-index="${index}" title="Удалить размер">${deleteIcon}</button><div class="row__preview" style="display:${item.previewOpen?"block":"none"}">Съешь же ещё этих мягких французских булок, да выпей чаю.</div>`;container.appendChild(row);});}
+function renderRows(container,data,prefix){container.innerHTML="";data.forEach((item,index)=>{const row=document.createElement("div");row.className="row";row.dataset.type=prefix;row.dataset.index=String(index);row.innerHTML=`<span class="row__label"><span class="row__title"><label class="checkbox"><input class="row__select" type="checkbox" data-type="${prefix}" data-index="${index}" ${item.selected?"checked":""} aria-label="Выбрать строку" /><span class="checkbox__box"></span></label>${item.name}</span><button class="preview-btn ${item.previewOpen?"preview-btn--active":""}" data-type="${prefix}" data-index="${index}" title="Предпросмотр">${previewLabel(item.previewOpen)}</button></span><div class="drag-handle" draggable="true" title="Перетащите, чтобы поменять порядок">${dragIcon}</div><input class="input-number" type="number" min="8" max="96" step="1" value="${item.size}" data-type="${prefix}" data-index="${index}" data-field="size" /><select class="select-size" data-type="${prefix}" data-index="${index}" data-field="weight"><option value="300"${item.weight===300?" selected":""}>Light · 300</option><option value="400"${item.weight===400?" selected":""}>Regular · 400</option><option value="500"${item.weight===500?" selected":""}>Medium · 500</option><option value="600"${item.weight===600?" selected":""}>SemiBold · 600</option><option value="700"${item.weight===700?" selected":""}>Bold · 700</option></select><input class="input-number" type="number" step="1" value="${item.lineHeight}" data-type="${prefix}" data-index="${index}" data-field="lineHeight" disabled /><input class="input-number" type="number" step="0.1" value="${item.spacing}" data-type="${prefix}" data-index="${index}" data-field="spacing" disabled /><button class="lock-btn" data-type="${prefix}" data-index="${index}" data-field="lock" title="Разблокировать/заблокировать">${lockIcon(false)}</button><button class="row__delete" data-type="${prefix}" data-index="${index}" title="Удалить размер">${deleteIcon}</button><div class="row__preview" style="display:${item.previewOpen?"block":"none"}">Съешь же ещё этих мягких французских булок, да выпей чаю.</div>`;container.appendChild(row);applyPreview(row,item,prefix);});}
+
+function applyPreview(row,item,prefix){
+  if(!row)return;
+  const pv=row.querySelector(".row__preview");
+  if(!pv)return;
+  pv.style.display=item.previewOpen?"block":"none";
+  if(!item?.previewOpen){return;}
+  const font=prefix==="heading"
+    ?(isCustomSelected(headingSelect)?document.getElementById("heading-local")?.value||getSelectedLabel(headingSelect):getSelectedLabel(headingSelect))
+    :(isCustomSelected(bodySelect)?document.getElementById("body-local")?.value||getSelectedLabel(bodySelect):getSelectedLabel(bodySelect));
+  pv.style.fontFamily=font||"Inter";
+  pv.style.fontSize=`${item.size}px`;
+  pv.style.fontWeight=item.weight;
+  pv.style.lineHeight=`${item.lineHeight/100}em`;
+  pv.style.letterSpacing=`${item.spacing/100}em`;
+  pv.classList.toggle("row__preview--open",item.previewOpen);
+}
+function updateAllPreviews(){document.querySelectorAll(".row").forEach(row=>{const pref=row.dataset.type;const idx=Number(row.dataset.index);const item=(pref==="heading"?headingData:bodyData)[idx];applyPreview(row,item,pref);});}
+function updateBulkButtons(){document.querySelectorAll(".bulk-delete").forEach(btn=>{const type=btn.getAttribute("data-type");const arr=type==="heading"?headingData:bodyData;const count=arr.filter(i=>i.selected).length;if(count>0){btn.style.display="inline-flex";btn.innerHTML=`${deleteIconSmall}<span>Удалить выбранные (${count})</span>`;}else{btn.style.display="none";btn.innerHTML=`${deleteIconSmall}<span>Удалить выбранные</span>`;}});}
+function rerender(){renderRows(headingRows,headingData,"heading");renderRows(bodyRows,bodyData,"body");document.querySelectorAll(".lock-btn").forEach(btn=>{const i=btn.getAttribute("data-index");const p=btn.getAttribute("data-type");const lh=document.querySelector(`.input-number[data-type="${p}"][data-index="${i}"][data-field="lineHeight"]`);const locked=lh?.disabled;btn.classList.toggle("lock-btn--active",!locked);btn.innerHTML=lockIcon(!locked);});document.querySelectorAll(".preview-btn").forEach(btn=>{const i=btn.getAttribute("data-index");const p=btn.getAttribute("data-type");const item=(p==="heading"?headingData:bodyData)[i];btn.classList.toggle("preview-btn--active",item?.previewOpen);btn.innerHTML=previewLabel(item?.previewOpen);const row=btn.closest(".row");if(row){const pv=row.querySelector(".row__preview");if(pv)pv.style.display=item?.previewOpen?"block":"none";applyPreview(row,item,p);} });}
+function rerender(){renderRows(headingRows,headingData,"heading");renderRows(bodyRows,bodyData,"body");document.querySelectorAll(".lock-btn").forEach(btn=>{const i=btn.getAttribute("data-index");const p=btn.getAttribute("data-type");const lh=document.querySelector(`.input-number[data-type="${p}"][data-index="${i}"][data-field="lineHeight"]`);const locked=lh?.disabled;btn.classList.toggle("lock-btn--active",!locked);btn.innerHTML=lockIcon(!locked);});document.querySelectorAll(".preview-btn").forEach(btn=>{const i=btn.getAttribute("data-index");const p=btn.getAttribute("data-type");const item=(p==="heading"?headingData:bodyData)[i];btn.classList.toggle("preview-btn--active",item?.previewOpen);btn.innerHTML=previewLabel(item?.previewOpen);const row=btn.closest(".row");if(row){const pv=row.querySelector(".row__preview");if(pv)pv.style.display=item?.previewOpen?"block":"none";applyPreview(row,item,p);} });updateBulkButtons();}
+rerender();
+function collectStyles(prefix,data){return data.map((item,index)=>{const sizeInput=document.querySelector(`.input-number[data-type="${prefix}"][data-index="${index}"][data-field="size"]`);const weightSelect=document.querySelector(`.select-size[data-type="${prefix}"][data-index="${index}"][data-field="weight"]`);const lhInput=document.querySelector(`.input-number[data-type="${prefix}"][data-index="${index}"][data-field="lineHeight"]`);const spacingInput=document.querySelector(`.input-number[data-type="${prefix}"][data-index="${index}"][data-field="spacing"]`);return{name:item.name,size:parseFloat(sizeInput?.value||`${item.size}`),weight:parseFloat(weightSelect?.value||`${item.weight}`),lineHeight:parseFloat(lhInput?.value||`${item.lineHeight}`),spacing:parseFloat(spacingInput?.value||`${item.spacing}`)};});}
+window.addEventListener("message",e=>{const msg=e.data?.pluginMessage??e.data;if(msg?.type!=="initial-state")return;const{headingFont,bodyFont,headingStyles,bodyStyles}=msg.payload;headingData=(headingStyles&&headingStyles.length?headingStyles:defaultHeadingData).map(s=>({selected:false,previewOpen:false,...s}));bodyData=(bodyStyles&&bodyStyles.length?bodyStyles:defaultBodyData).map(s=>({selected:false,previewOpen:false,...s}));rerender();setDropdownValue("heading-select",headingFont);setDropdownValue("body-select",bodyFont);if(msg.fonts?.length){fillCustomFontSelect(headingCustom.querySelector("select"),msg.fonts,headingFont);fillCustomFontSelect(bodyCustom.querySelector("select"),msg.fonts,bodyFont);}});
+parent.postMessage({pluginMessage:{type:"init-request"}},"*");
+document.addEventListener("click",e=>{const preview=e.target.closest(".preview-btn");if(preview){const idx=Number(preview.getAttribute("data-index"));const pref=preview.getAttribute("data-type");const arr=pref==="heading"?headingData:bodyData;if(arr[idx]){arr[idx].previewOpen=!arr[idx].previewOpen;}const row=preview.closest(".row");if(row){const pv=row.querySelector(".row__preview");if(pv){pv.style.display=arr[idx].previewOpen?"block":"none";}preview.classList.toggle("preview-btn--active",arr[idx].previewOpen);preview.innerHTML=previewLabel(arr[idx].previewOpen);applyPreview(row,arr[idx],pref);}return;}const lock=e.target.closest(".lock-btn");if(lock){const idx=lock.getAttribute("data-index");const pref=lock.getAttribute("data-type");const lh=document.querySelector(`.input-number[data-type="${pref}"][data-index="${idx}"][data-field="lineHeight"]`);const sp=document.querySelector(`.input-number[data-type="${pref}"][data-index="${idx}"][data-field="spacing"]`);const was=lh?.disabled;const will=!was;if(lh)lh.disabled=will;if(sp)sp.disabled=will;lock.classList.toggle("lock-btn--active",!will);lock.innerHTML=lockIcon(!will);return;}const del=e.target.closest(".row__delete");if(del){const pref=del.getAttribute("data-type");const idx=Number(del.getAttribute("data-index"));if(!confirm("Удалить этот размер?"))return;if(pref==="heading")headingData.splice(idx,1);else bodyData.splice(idx,1);rerender();return;}const bulk=e.target.closest(".bulk-delete");if(bulk){const type=bulk.getAttribute("data-type");const target=type==="heading"?headingData:bodyData;const selected=target.filter(i=>i.selected);if(!selected.length){alert("Выберите строки для удаления.");return;}if(!confirm(`Удалить ${selected.length} выбранных размера?`))return;const filtered=target.filter(i=>!i.selected);if(type==="heading")headingData=filtered;else bodyData=filtered;rerender();return;}const add=e.target.closest(".add-btn");if(add){const type=add.getAttribute("data-type");if(type==="heading"){headingCounter+=1;headingData.push({name:`H${headingCounter}`,size:16,weight:500,lineHeight:140,spacing:0,selected:false,previewOpen:false});}else{bodyCounter+=1;bodyData.push({name:`Body Custom ${bodyCounter-5}`,size:14,weight:400,lineHeight:150,spacing:0,selected:false,previewOpen:false});}rerender();}});
+document.addEventListener("change",e=>{if(e.target.classList.contains("row__select")){const idx=Number(e.target.getAttribute("data-index"));const pref=e.target.getAttribute("data-type");const arr=pref==="heading"?headingData:bodyData;if(arr[idx])arr[idx].selected=e.target.checked; // визуальное выделение
+  const row=e.target.closest(".row");if(row) row.classList.toggle("row--selected", e.target.checked);
+  updateBulkButtons();
+  return;}if(e.target.classList.contains("input-number")||e.target.classList.contains("select-size")){const idx=Number(e.target.getAttribute("data-index"));const pref=e.target.getAttribute("data-type");const field=e.target.getAttribute("data-field");const arr=pref==="heading"?headingData:bodyData;if(arr[idx]){const val=parseFloat(e.target.value);arr[idx][field]=isNaN(val)?arr[idx][field]:val;const row=e.target.closest(".row");applyPreview(row,arr[idx],pref);}return;}const opt=e.target.closest(".dropdown__item");if(opt){const wrap=opt.closest(".dropdown");if(!wrap)return;const targetId=wrap.getAttribute("data-target");const sel=document.getElementById(targetId);if(!sel)return;sel.value=opt.dataset.value;setDropdownValue(targetId,opt.textContent.replace("★","").trim());updateAllPreviews();}});
+let dragRow=null;document.addEventListener("dragstart",e=>{const h=e.target.closest?.(".drag-handle");if(!h)return;const row=h.closest(".row");if(!row)return;dragRow=row;row.classList.add("row--dragging");if(e.dataTransfer){e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","drag");}});
+document.addEventListener("dragover",e=>{if(!dragRow)return;const target=e.target.closest?.(".row");if(!target||target===dragRow)return;if(target.dataset.type!==dragRow.dataset.type)return;e.preventDefault();const rect=target.getBoundingClientRect();const before=e.clientY<rect.top+rect.height/2;const parent=target.parentElement;if(!parent)return;if(before)parent.insertBefore(dragRow,target);else parent.insertBefore(dragRow,target.nextSibling);});
+function commitDrag(){if(!dragRow)return;const container=dragRow.parentElement;const type=dragRow.dataset.type;const source=type==="heading"?headingData:bodyData;const ordered=Array.from(container?.querySelectorAll(".row")||[]).map(r=>source[Number(r.dataset.index)]).filter(Boolean);if(type==="heading")headingData=ordered;else bodyData=ordered;dragRow.classList.remove("row--dragging");dragRow=null;rerender();}
+document.addEventListener("drop",e=>{if(!dragRow)return;e.preventDefault();commitDrag();});document.addEventListener("dragend",()=>{commitDrag();});
+exportBtn?.addEventListener("click",()=>{const headingValue=getSelectedLabel(headingSelect);const bodyValue=getSelectedLabel(bodySelect);const headingStyles=collectStyles("heading",headingData);const bodyStyles=collectStyles("body",bodyData);parent.postMessage({pluginMessage:{type:"export-fonts",headingFont:isCustomSelected(headingSelect)?document.getElementById("heading-local")?.value||headingValue:headingValue,bodyFont:isCustomSelected(bodySelect)?document.getElementById("body-local")?.value||bodyValue:bodyValue,headingStyles,bodyStyles}},"*");});
+</script>
+</body></html>
